@@ -1,0 +1,227 @@
+
+syntax = "proto3";
+
+package vpn;
+
+// VPN Service Definition
+service VPNService {
+  // Server Management
+  rpc InstallServer(InstallServerRequest) returns (InstallServerResponse);
+  rpc RemoveServer(RemoveServerRequest) returns (RemoveServerResponse);
+  rpc PurgeAllServers(PurgeAllServersRequest) returns (PurgeAllServersResponse);
+  rpc ListServers(ListServersRequest) returns (ListServersResponse);
+  
+  // Server Control
+  rpc StartServer(StartServerRequest) returns (StartServerResponse);
+  rpc StopServer(StopServerRequest) returns (StopServerResponse);
+  rpc RestartServer(RestartServerRequest) returns (RestartServerResponse);
+  rpc GetServerStatus(GetServerStatusRequest) returns (GetServerStatusResponse);
+  
+  // Client Management
+  rpc CreateClient(CreateClientRequest) returns (CreateClientResponse);
+  rpc RevokeClient(RevokeClientRequest) returns (RevokeClientResponse);
+  rpc ListClients(ListClientsRequest) returns (ListClientsResponse);
+  
+  // Monitoring
+  rpc GetConnectedClients(GetConnectedClientsRequest) returns (GetConnectedClientsResponse);
+  rpc GetServerLogs(GetServerLogsRequest) returns (GetServerLogsResponse);
+  rpc MonitorServerEvents(MonitorServerEventsRequest) returns (stream ServerEvent);
+}
+
+// Enum for VPN Types
+enum VPNType {
+  OPENVPN = 0;
+  IKEV2 = 1;
+}
+
+// Common Server Information
+message ServerInfo {
+  string server_id = 1;
+  string server_ip = 2;
+  VPNType vpn_type = 3;
+  bool is_running = 4;
+  string client_net = 5;
+  string dns_server1 = 6;
+  string dns_server2 = 7;
+  
+  // OpenVPN specific fields
+  int32 server_port = 8;
+  string protocol = 9;
+  
+  // IKEv2 specific fields
+  string auth_method = 10;
+}
+
+// Client Information
+message ClientInfo {
+  string client_name = 1;
+  string created_date = 2;
+  string cert_status = 3;
+  string auth_method = 4;
+  string status = 5;
+}
+
+// Server Configuration
+message ServerConfig {
+  string server_id = 1;
+  string server_ip = 2;
+  VPNType vpn_type = 3;
+  string client_net = 4;
+  string dns_server1 = 5;
+  string dns_server2 = 6;
+  bool auto_start = 7;
+  bool enable_management = 8;
+  
+  // OpenVPN specific
+  int32 server_port = 9;
+  string protocol = 10;
+  
+  // IKEv2 specific
+  string auth_method = 11;
+}
+
+// Request/Response Messages
+
+// Server Management
+message InstallServerRequest {
+  ServerConfig config = 1;
+}
+
+message InstallServerResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message RemoveServerRequest {
+  string server_id = 1;
+  VPNType vpn_type = 2;
+  bool force = 3;
+}
+
+message RemoveServerResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message PurgeAllServersRequest {
+  VPNType vpn_type = 1;
+  bool force = 2;
+}
+
+message PurgeAllServersResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ListServersRequest {
+  optional VPNType vpn_type = 1; // Optional filter
+}
+
+message ListServersResponse {
+  repeated ServerInfo servers = 1;
+}
+
+// Server Control
+message StartServerRequest {
+  string server_id = 1;
+  VPNType vpn_type = 2;
+}
+
+message StartServerResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message StopServerRequest {
+  string server_id = 1;
+  VPNType vpn_type = 2;
+}
+
+message StopServerResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message RestartServerRequest {
+  string server_id = 1;
+  VPNType vpn_type = 2;
+}
+
+message RestartServerResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetServerStatusRequest {
+  string server_id = 1;
+  VPNType vpn_type = 2;
+}
+
+message GetServerStatusResponse {
+  map<string, string> status = 1;
+}
+
+// Client Management
+message CreateClientRequest {
+  string server_id = 1;
+  string client_name = 2;
+  VPNType vpn_type = 3;
+}
+
+message CreateClientResponse {
+  bool success = 1;
+  string message = 2;
+  string client_dir = 3;
+}
+
+message RevokeClientRequest {
+  string server_id = 1;
+  string client_name = 2;
+  VPNType vpn_type = 3;
+}
+
+message RevokeClientResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ListClientsRequest {
+  string server_id = 1;
+  VPNType vpn_type = 2;
+}
+
+message ListClientsResponse {
+  repeated ClientInfo clients = 1;
+}
+
+// Monitoring
+message GetConnectedClientsRequest {
+  string server_id = 1;
+  VPNType vpn_type = 2;
+}
+
+message GetConnectedClientsResponse {
+  repeated string clients = 1;
+}
+
+message GetServerLogsRequest {
+  string server_id = 1;
+  VPNType vpn_type = 2;
+  int32 lines = 3;
+}
+
+message GetServerLogsResponse {
+  string logs = 1;
+}
+
+message MonitorServerEventsRequest {
+  string server_id = 1;
+  VPNType vpn_type = 2;
+}
+
+message ServerEvent {
+  string timestamp = 1;
+  string event_type = 2;
+  string message = 3;
+  string server_id = 4;
+}
